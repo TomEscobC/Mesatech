@@ -12,6 +12,7 @@
         <append>true</append>
         <encoder class="net.logstash.logback.encoder.LogstashEncoder">
             <timeZone>UTC</timeZone>
+            <includeContext>false</includeContext>
             <customFields>{"servicio":"${servicio}"}</customFields>
             <fieldNames>
                 <timestamp>fecha_utc</timestamp>
