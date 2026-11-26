@@ -29,7 +29,7 @@ class SolicitudServiceUnitTest {
 
     @BeforeEach
     void setUp() {
-        service = new SolicitudService(solicitudRepository, historialRepository);
+        service = new SolicitudService(solicitudRepository, historialRepository, org.mockito.Mockito.mock(com.mesatech.solicitudes.kafka.SolicitudEventPublisher.class));
     }
 
     @Test

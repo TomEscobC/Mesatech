@@ -11,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 
 import java.util.List;
 
@@ -18,6 +19,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 class SolicitudStateMachineTest {
+
+    // Sin broker en las pruebas: el publicador Kafka se simula
+    @MockBean
+    com.mesatech.solicitudes.kafka.SolicitudEventPublisher eventPublisher;
 
     @Autowired
     private SolicitudService solicitudService;

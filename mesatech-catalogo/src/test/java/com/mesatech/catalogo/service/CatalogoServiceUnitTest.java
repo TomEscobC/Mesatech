@@ -35,7 +35,7 @@ class CatalogoServiceUnitTest {
 
     @BeforeEach
     void setUp() {
-        service = new CatalogoService(categoriaRepository, prioridadRepository);
+        service = new CatalogoService(categoriaRepository, prioridadRepository, org.mockito.Mockito.mock(com.mesatech.catalogo.kafka.PrioridadEventPublisher.class));
     }
 
     @Test

@@ -1,0 +1,8 @@
+{
+  "eventId": "b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e",
+  "tipoEvento": "SOLICITUD_ESTADO_CAMBIADO",
+  "solicitudId": 101,
+  "estadoAnterior": "EN_PROCESO",
+  "estadoNuevo": "TERMINADA",
+  "fechaOperacion": "2026-11-26T14:21:00Z"
+}

@@ -1,5 +1,6 @@
 package com.mesatech.solicitudes.service;
 
+import com.mesatech.solicitudes.kafka.SolicitudEventPublisher;
 import com.mesatech.solicitudes.dto.*;
 import com.mesatech.solicitudes.exception.BusinessRuleException;
 import com.mesatech.solicitudes.exception.ResourceNotFoundException;
@@ -21,10 +22,13 @@ public class SolicitudService {
 
     private final SolicitudRepository solicitudRepository;
     private final HistorialTransicionRepository historialRepository;
+    private final SolicitudEventPublisher eventPublisher;
 
-    public SolicitudService(SolicitudRepository solicitudRepository, HistorialTransicionRepository historialRepository) {
+    public SolicitudService(SolicitudRepository solicitudRepository, HistorialTransicionRepository historialRepository,
+                            SolicitudEventPublisher eventPublisher) {
         this.solicitudRepository = solicitudRepository;
         this.historialRepository = historialRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -99,6 +103,7 @@ public class SolicitudService {
                 "Solicitud creada en el sistema"
         );
         historialRepository.save(inicial);
+        eventPublisher.publicarCreada(guardada);
 
         return SolicitudResponseV1DTO.fromEntity(guardada);
     }
@@ -129,6 +134,7 @@ public class SolicitudService {
                 dto.getObservacion() != null ? dto.getObservacion() : "Cambio de estado a " + nuevoEstado
         );
         historialRepository.save(transicion);
+        eventPublisher.publicarEstado(actualizada.getId(), estadoActual, nuevoEstado);
 
         return SolicitudResponseV1DTO.fromEntity(actualizada);
     }
@@ -156,6 +162,9 @@ public class SolicitudService {
         }
 
         Solicitud guardada = solicitudRepository.save(solicitud);
+        if (estadoActual == EstadoSolicitud.CREADA) {
+            eventPublisher.publicarEstado(guardada.getId(), estadoActual, EstadoSolicitud.ASIGNADA);
+        }
         return SolicitudResponseV1DTO.fromEntity(guardada);
     }
 

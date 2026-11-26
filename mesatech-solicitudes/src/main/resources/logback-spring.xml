@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Registro operativo EP3: una linea JSON por evento Kafka (consumo, rechazo, envio) en logs/operacion.jsonl.
+     El resto de los logs de la aplicacion sigue en consola (journald). Sin tokens, contrasenas ni datos personales. -->
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+    <springProperty scope="context" name="servicio" source="spring.application.name"/>
+    <springProperty scope="context" name="operacionFile" source="app.log.operacion-file" defaultValue="logs/operacion.jsonl"/>
+
+    <appender name="OPERACION" class="ch.qos.logback.core.FileAppender">
+        <file>${operacionFile}</file>
+        <append>true</append>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <timeZone>UTC</timeZone>
+            <customFields>{"servicio":"${servicio}"}</customFields>
+            <fieldNames>
+                <timestamp>fecha_utc</timestamp>
+                <level>nivel</level>
+                <message>mensaje</message>
+                <version>[ignore]</version>
+                <levelValue>[ignore]</levelValue>
+                <logger>[ignore]</logger>
+                <thread>[ignore]</thread>
+            </fieldNames>
+        </encoder>
+    </appender>
+
+    <logger name="operacion" level="INFO" additivity="false">
+        <appender-ref ref="OPERACION"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

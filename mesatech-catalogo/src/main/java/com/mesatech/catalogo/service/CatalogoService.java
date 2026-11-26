@@ -1,5 +1,6 @@
 package com.mesatech.catalogo.service;
 
+import com.mesatech.catalogo.kafka.PrioridadEventPublisher;
 import com.mesatech.catalogo.dto.CategoriaDTO;
 import com.mesatech.catalogo.dto.PrioridadDTO;
 import com.mesatech.catalogo.exception.DuplicateResourceException;
@@ -18,10 +19,13 @@ public class CatalogoService {
 
     private final CategoriaRepository categoriaRepository;
     private final PrioridadRepository prioridadRepository;
+    private final PrioridadEventPublisher eventPublisher;
 
-    public CatalogoService(CategoriaRepository categoriaRepository, PrioridadRepository prioridadRepository) {
+    public CatalogoService(CategoriaRepository categoriaRepository, PrioridadRepository prioridadRepository,
+                           PrioridadEventPublisher eventPublisher) {
         this.categoriaRepository = categoriaRepository;
         this.prioridadRepository = prioridadRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     // --- CRUD Categorías ---
@@ -105,6 +109,7 @@ public class CatalogoService {
         Prioridad prioridad = prioridadRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Prioridad con id " + id + " no encontrada"));
 
+        String nombreAnterior = prioridad.getNombre();
         prioridad.setNombre(dto.getNombre());
         prioridad.setNivel(dto.getNivel());
         prioridad.setTiempoResolucionHoras(dto.getTiempoResolucionHoras());
@@ -113,6 +118,9 @@ public class CatalogoService {
         }
         prioridad.setActivo(dto.isActivo());
         Prioridad actualizada = prioridadRepository.save(prioridad);
+        if (nombreAnterior != null && !nombreAnterior.equals(actualizada.getNombre())) {
+            eventPublisher.publicarCambioNombre(actualizada.getId(), actualizada.getCodigo(), nombreAnterior, actualizada.getNombre());
+        }
         return PrioridadDTO.fromEntity(actualizada);
     }
 

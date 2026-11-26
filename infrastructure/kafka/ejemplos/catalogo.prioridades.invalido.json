@@ -1,0 +1,9 @@
+{
+  "eventId": "e5f6a7b8-c9d0-4e1f-9a2b-3c4d5e6f7a8b",
+  "tipoEvento": "PRIORIDAD_NOMBRE_CAMBIADO",
+  "prioridadId": 3,
+  "codigo": "ALTA",
+  "nombreAnterior": "Alta",
+  "nombreNuevo": "Prioridad de atencion inmediata para incidentes de produccion con impacto masivo",
+  "fechaOperacion": "2026-11-26T14:31:00Z"
+}
