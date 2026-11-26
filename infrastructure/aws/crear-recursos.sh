@@ -34,13 +34,15 @@ allow_sg()   { aws ec2 authorize-security-group-ingress --group-id "$1" --protoc
 echo "== Security groups =="
 SG_A=$(mk_sg mesatech-sg-ec2-a "EC2-A catalogo y BFF")
 SG_B=$(mk_sg mesatech-sg-ec2-b "EC2-B solicitudes")
-SG_C=$(mk_sg mesatech-sg-ec2-c "EC2-C RabbitMQ")
+SG_C=$(mk_sg mesatech-sg-ec2-c "EC2-C RabbitMQ y Kafka")
 SG_RC=$(mk_sg mesatech-sg-rds-catalogo "RDS catalogo")
 SG_RS=$(mk_sg mesatech-sg-rds-solicitudes "RDS solicitudes")
 allow_cidr "$SG_A" 22 "$MYIP";  allow_cidr "$SG_A" 8080 0.0.0.0/0     # 8080: API Gateway no tiene IP fija; el BFF valida el JWT
 allow_cidr "$SG_B" 22 "$MYIP";  allow_sg "$SG_B" 8081 "$SG_A"          # solo el BFF llama a solicitudes
 allow_cidr "$SG_C" 22 "$MYIP";  allow_cidr "$SG_C" 15672 "$MYIP"
 allow_sg "$SG_C" 5672 "$SG_A";  allow_sg "$SG_C" 5672 "$SG_B"          # AMQP solo desde A y B
+allow_sg "$SG_C" 9092 "$SG_A";  allow_sg "$SG_C" 9092 "$SG_B"          # EP3: Kafka solo desde A y B
+allow_cidr "$SG_C" 8080 "$MYIP"                                         # EP3: Kafka UI (sin clave) solo desde la IP administrativa
 allow_sg "$SG_RC" 3306 "$SG_A"; allow_sg "$SG_RS" 3306 "$SG_B"         # cada RDS solo desde su EC2
 
 echo "== RDS (tardan varios minutos en quedar disponibles) =="
