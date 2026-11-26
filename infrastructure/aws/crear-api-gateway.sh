@@ -5,7 +5,7 @@ set -euo pipefail
 export AWS_DEFAULT_REGION=us-east-1
 TENANT=051da654-8e26-4bd0-86fb-394e76049f92
 API_APP=a1dae715-5db4-4aff-86c2-4a53d0cd850a
-BFF_HOST=3.234.33.87          # Elastic IP de mesatech-ec2-a (BFF en :8080)
+BFF_HOST=3.224.36.53          # Elastic IP de mesatech-ec2-a (BFF en :8080)
 ORIGIN=http://localhost:3000
 
 # Evita duplicados si una ejecución anterior falló a medias
