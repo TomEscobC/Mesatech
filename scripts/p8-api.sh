@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # P8: continuidad de EP1 contra API Gateway. Fases: sin-token | token-invalido | cliente-403 | estados | v1v2
 # Los tokens se leen de ~/.mesatech_tok_<rol> (ver guardar-token.sh) y nunca se imprimen.
-API=${API:-https://gpxa7yhvy2.execute-api.us-east-1.amazonaws.com}
+API=${API:-https://3xcpu0mmcj.execute-api.us-east-1.amazonaws.com}
 tok(){ cat "$HOME/.mesatech_tok_$1" 2>/dev/null || { echo "falta token de $1: bash scripts/guardar-token.sh $1" >&2; exit 2; }; }
 show(){ # metodo ruta token [json]
   local m=$1 r=$2 t=$3 d=$4
