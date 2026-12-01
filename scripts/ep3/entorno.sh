@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Variables y funciones comunes de los scripts EP3. Se carga con:  . "$(dirname "$0")/entorno.sh"
 # Las IP PUBLICAS de B y C cambian cada vez que se reinicia el laboratorio: actualizarlas aqui (o exportarlas antes).
-A=${A:-3.224.36.53}; B=${B:-3.83.244.80}; C=${C:-34.207.183.200}
+A=${A:-3.224.36.53}; B=${B:-3.87.82.134}; C=${C:-52.73.168.21}
 PA=172.31.17.19; PB=172.31.27.102; PC=172.31.20.248            # IP privadas (no cambian)
 KEY=${KEY:-$HOME/Descargas/labsuser_ep3.pem}
 CAT=mesatech-rds-catalogo.cfhzbmtfp0on.us-east-1.rds.amazonaws.com
