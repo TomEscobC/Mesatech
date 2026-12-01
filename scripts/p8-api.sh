@@ -19,7 +19,7 @@ cliente-403)     echo "===== [P8.4] Cliente intenta crear categoria: lo rechaza 
                  show POST /v1/catalogo/categorias "$(tok cliente)" '{"codigo":"X","nombre":"X"}';;
 estados)         T="$(tok ${ROL:-admin})"; echo "===== [P8.5] Regla de estados: RESUELTA sin pasar por EN_PROCESO ====="; date -u +"%Y-%m-%d %H:%M:%S UTC"
                  echo '$ POST /v1/solicitudes  (categoriaId=7, queda CREADA)'
-                 R=$(curl -s -X POST "$API/v1/solicitudes" -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{"titulo":"Prueba regla de estados P8","descripcion":"Solicitud creada para verificar la regla EN_PROCESO","categoriaId":7,"prioridad":"Media","usuarioSolicitante":"admin@dsy1107seccion001dci.onmicrosoft.com"}')
+                 R=$(curl -s -X POST "$API/v1/solicitudes" -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{"titulo":"Prueba regla de estados P8","descripcion":"Solicitud creada para verificar la regla EN_PROCESO","categoriaId":7,"prioridad":"Media","usuarioSolicitante":"admin@dsy1107seccion001dcl.onmicrosoft.com"}')
                  ID=$(echo "$R" | python3 -c 'import sys,json; print(json.load(sys.stdin)["id"])' 2>/dev/null); echo "$R" | cut -c1-200; echo "id creado: $ID"
                  echo '$ PUT /v1/solicitudes/'$ID'/estado  {"nuevoEstado":"RESUELTA"}'
                  show PUT /v1/solicitudes/$ID/estado "$T" '{"nuevoEstado":"RESUELTA","usuario":"admin"}';;
