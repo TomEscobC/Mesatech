@@ -4,6 +4,40 @@ Solución full stack desarrollada para dar cumplimiento al **100% de los requeri
 
 ---
 
+## EP3 · Seguimiento operativo con Apache Kafka (versión vigente)
+
+Extiende la EP2 (3 EC2, 2 RDS, RabbitMQ) con tres flujos Kafka simultáneos de tres particiones cada uno. El flujo de categorías con RabbitMQ sigue operativo.
+
+| Hecho de negocio | Tópico | Key | Productor | Consumidor (grupo) | Resultado en RDS propietario |
+|---|---|---|---|---|---|
+| Se crea una solicitud | `solicitudes.creadas` | id de la solicitud | ms-solicitudes | `mesatech-solicitudes-creadas` | `seguimiento_creacion` (ATENCION_PREFERENTE / ATENCION_NORMAL) |
+| Cambia el estado | `solicitudes.estados` | id de la solicitud | ms-solicitudes | `mesatech-solicitudes-estados` | `seguimiento_estado` (SALE_DE_ATENCION / CONTINUA_EN_SEGUIMIENTO) |
+| Cambia el nombre de una prioridad | `catalogo.prioridades` | id de la prioridad | ms-catalogo | `mesatech-catalogo-prioridades` | `revision_prioridad` (REQUIERE_REVISION / CORRECCION_FORMATO) |
+| Eventos rechazados | `mesatech.errores` | la del evento | ambos | revisión manual | (solo el tópico) |
+
+**Contrato del evento:** JSON con `eventId` (UUID), `tipoEvento`, la entidad (`solicitudId` o `prioridadId`), los datos de la decisión y `fechaOperacion` (ISO-8601 UTC). Los DTO validados están en `mesatech-solicitudes/.../kafka/dto` y `mesatech-catalogo/.../kafka/dto`; ejemplos válido e inválido por tópico en `infrastructure/kafka/ejemplos/`.
+
+**Versiones:** Spring Boot 3.2.4, Java 21, spring-kafka (gestionado por Boot), Confluent Platform 7.9.0 (Kafka + ZooKeeper), Kafka UI v0.7.2, RabbitMQ 4.0.9, MySQL 8.4 (RDS), Ubuntu 24.04, Docker 29 / Compose v5, Node 18+ para el frontend.
+
+**Tablas:** se crean solas al arrancar cada servicio (`spring.jpa.hibernate.ddl-auto=update`); no hay scripts SQL adicionales para la EP3.
+
+### Despliegue
+1. `infrastructure/aws/crear-recursos.sh` (CloudShell): security groups (incluye 9092 y 8080 de Kafka), 2 RDS y 3 EC2. Luego `crear-api-gateway.sh`.
+2. EC2-C: copiar `infrastructure/rabbitmq` y `infrastructure/kafka`; en cada carpeta `cp .env.example .env` (completar contraseña y `KAFKA_ADVERTISED_HOST` = IP **privada** de EC2-C), `docker compose up -d` y, para Kafka, `./crear-topicos.sh`.
+3. EC2-A y EC2-B: `infrastructure/ec2/setup-java.sh`; `mvn -DskipTests package` en cada módulo; `sudo ./install-service.sh <nombre> <jar> <puerto>`.
+4. Variables nuevas en `/etc/mesatech/{catalogo,solicitudes}.env` (ver `.env.example` de cada servicio): `KAFKA_BOOTSTRAP=<IP privada EC2-C>:9092`, `KAFKA_CONCURRENCY` (3), `KAFKA_DELAY_*_MS` (0 salvo en la prueba de lag) y `OPERACION_LOG_FILE`.
+
+### Arranque, detención y recuperación
+- Arranque: las aplicaciones (systemd) y los contenedores (`restart: unless-stopped`) vuelven solos al encender las EC2.
+- Detención: `sudo systemctl stop mesatech-solicitudes` (EC2-B) y `mesatech-catalogo mesatech-bff` (EC2-A); `docker compose stop` en `~/kafka` y `~/rabbitmq` (EC2-C).
+- Orden de recuperación: RDS → EC2-C (RabbitMQ y Kafka) → EC2-B → EC2-A. Comprobar con `bash scripts/ep3/verificar-todo.sh`.
+- Si cambia la IP pública de B o C o la IP administrativa: actualizar `scripts/ep3/entorno.sh` y las reglas de los security groups.
+
+### Pruebas y evidencias (`scripts/ep3/`)
+`verificar-todo.sh`, `topologia.sh`, `flujos.sh creadas|estados|prioridades`, `validacion.sh <tópico>`, `lag.sh incidente <concurrencia> <N> <base> <demora_ms>`, `lag-sesgado.sh`, `buscar-evento.sh <eventId>` y `exportar-log.sh`. El log de una ejecución real está en `docs/ep3/operacion.jsonl`. Los secretos (`~/.mesatech_secrets`) y las claves `.pem` no se versionan.
+
+---
+
 ## Estructura del Repositorio
 
 ```
